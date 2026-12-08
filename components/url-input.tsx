@@ -107,6 +107,7 @@ export function UrlInput({ onSubmit, isLoading }: UrlInputProps) {
           return (
             <button
               key={repo}
+              type="button"
               onClick={() => handleExampleClick(repo)}
               disabled={isLoading}
               className="rounded-md border border-border bg-muted/50 px-2.5 py-1 font-mono text-xs text-muted-foreground hover:text-foreground hover:border-accent/50 focus:outline-none focus:ring-1 focus:ring-accent/50 disabled:opacity-50 disabled:cursor-not-allowed"

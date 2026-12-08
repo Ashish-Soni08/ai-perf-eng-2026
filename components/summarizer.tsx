@@ -28,7 +28,7 @@ export function Summarizer() {
     setState({ kind: "loading", url });
 
     try {
-      const data = await summarizeRepo(url);
+      const data = await summarizeRepo(url, controller.signal);
       if (controller.signal.aborted) return;
       setState({ kind: "success", url, data });
     } catch (err) {
@@ -58,7 +58,7 @@ export function Summarizer() {
           <p className="mb-4 text-sm text-muted-foreground">
             {"Analyzing "}
             <span className="font-mono text-foreground">
-              {state.url.replace("https://github.com/", "")}
+              {state.url.replace(/^https?:\/\/github\.com\//, "")}
             </span>
             {"... This typically takes 15\u201330 seconds."}
           </p>

@@ -147,6 +147,9 @@ function DashboardCard({
   );
 }
 
+const SKELETON_BADGE_WIDTHS = [72, 92, 64, 84, 76];
+const SKELETON_LINE_WIDTHS = [94, 88, 96, 76, 85, 68];
+
 function SkeletonCard({
   lines,
   badges,
@@ -159,11 +162,11 @@ function SkeletonCard({
       <div className="mb-3 h-5 w-32 animate-pulse rounded bg-muted" />
       {badges ? (
         <div className="flex flex-wrap gap-2">
-          {Array.from({ length: 5 }).map((_, i) => (
+          {SKELETON_BADGE_WIDTHS.map((width, i) => (
             <div
               key={i}
               className="h-6 animate-pulse rounded-full bg-muted"
-              style={{ width: `${60 + Math.random() * 40}px` }}
+              style={{ width: `${width}px` }}
             />
           ))}
         </div>
@@ -173,7 +176,9 @@ function SkeletonCard({
             <div
               key={i}
               className="h-3.5 animate-pulse rounded bg-muted"
-              style={{ width: `${70 + Math.random() * 30}%` }}
+              style={{
+                width: `${SKELETON_LINE_WIDTHS[i % SKELETON_LINE_WIDTHS.length]}%`,
+              }}
             />
           ))}
         </div>

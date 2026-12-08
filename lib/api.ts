@@ -41,19 +41,21 @@ export async function checkHealth(): Promise<boolean> {
 
 export async function summarizeRepo(
   githubUrl: string,
+  signal?: AbortSignal,
 ): Promise<SummarizeResponse> {
   const res = await fetch(`${API_BASE}/summarize`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ github_url: githubUrl }),
+    signal,
   });
 
   if (!res.ok) {
-    const error: ErrorResponse = await res.json().catch(() => ({
-      status: "error" as const,
-      message: `Request failed with status ${res.status}`,
-    }));
-    throw new ApiError(error.message, res.status);
+    const error: Partial<ErrorResponse> = await res.json().catch(() => ({}));
+    throw new ApiError(
+      error.message || `Request failed with status ${res.status}`,
+      res.status,
+    );
   }
 
   return res.json();
