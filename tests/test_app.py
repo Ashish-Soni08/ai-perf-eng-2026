@@ -504,3 +504,44 @@ class TestAPIEndpoints:
         schema = response.json()
         assert "/summarize" in schema["paths"]
         assert "/health" in schema["paths"]
+
+
+class TestVercelApiEntrypoint:
+    """Test Vercel serverless entrypoint (api/index.py) under /api/* paths."""
+
+    @pytest.fixture(autouse=True)
+    def setup_client(self):
+        from fastapi.testclient import TestClient
+        from api.index import app
+        self.client = TestClient(app)
+
+    def test_api_prefixed_health_check(self):
+        response = self.client.get("/api/health")
+        assert response.status_code == 200
+        assert response.json() == {"status": "ok"}
+
+    def test_api_prefixed_summarize_validation(self):
+        response = self.client.post(
+            "/api/summarize",
+            json={"github_url": "not-a-url"},
+        )
+        assert response.status_code == 422
+        data = response.json()
+        assert data["status"] == "error"
+        assert "Validation error" in data["message"]
+
+    def test_api_prefixed_openapi_docs(self):
+        docs_response = self.client.get("/api/docs")
+        assert docs_response.status_code == 200
+        assert "/api/openapi.json" in docs_response.text
+
+        schema_response = self.client.get("/api/openapi.json")
+        assert schema_response.status_code == 200
+        schema = schema_response.json()
+        assert "/summarize" in schema["paths"]
+        assert "/health" in schema["paths"]
+
+    def test_unprefixed_health_fallback(self):
+        response = self.client.get("/health")
+        assert response.status_code == 200
+        assert response.json() == {"status": "ok"}
